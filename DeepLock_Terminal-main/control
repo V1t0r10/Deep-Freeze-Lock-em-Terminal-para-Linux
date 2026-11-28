@@ -1,0 +1,11 @@
+Package: deep-lock
+Version: 1.0.0
+Architecture: all
+Maintainer: DuZeru Team <contato@duzeru.org>
+Installed-Size: 30000
+Depends: rsync
+Section: utils
+Priority: optional
+Homepage: http://duzeru.org
+Description: Deep Lock - Bloqueio profundo do sistema
+ Pode ser congelado um ou mais usuários e também congelar e descogelar todos.

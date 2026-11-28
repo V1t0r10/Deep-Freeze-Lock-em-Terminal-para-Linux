@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Deep Lock
+Name[pt_BR]=Bloqueio de usuários
+Exec=pkexec /opt/deep-lock/deep-lock
+Comment=Lock the system for users (CLI)
+Comment[pt_BR]=Bloquear o sistema para usuários (terminal)
+Icon=/opt/deep-lock/resources/app/images/icon.svg
+Type=Application
+Terminal=true
+Encoding=UTF-8
+Categories=Utility;

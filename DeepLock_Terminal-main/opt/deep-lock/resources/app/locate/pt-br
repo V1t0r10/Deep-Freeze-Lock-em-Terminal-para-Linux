@@ -1,0 +1,12 @@
+var locate = {
+    titleInfo: 'Informativo',
+    info: 'Após clicar no botão para congelar ou descongelar, aguarde alguns instantes, recomenda-se reinciar o sistema após o bloqueio. DeepLock utiliza a tecnologia rsync para bloquear ou desbloquear seu sistema',
+    info2: 'Para continuar, pressione ESC',
+    title: 'Deep Lock - Bloqueio Profundo',
+    user:'Usuários do sistema',
+    log: 'Exibir log',
+    alldesblock: 'Desbloquear todos',
+    allblock: 'Bloquear todos',
+    restart: 'Reiniciar',
+    
+};

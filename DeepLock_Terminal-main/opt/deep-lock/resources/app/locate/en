@@ -1,0 +1,12 @@
+var locate = {
+    titleInfo: 'Informative',
+    info: 'After clicking the button to freeze or thaw, wait a few moments, it is recommended to restart the system after the lock. DeepLock uses rsync technology to lock or unlock your system.',
+    info2: 'To continue, press ESC',
+    title: 'Deep Lock',
+    user:'System users',
+    log: 'View log',
+    alldesblock: 'Unlock all',
+    allblock: 'Block all',
+    restart: 'Restart',
+    
+};

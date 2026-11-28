@@ -1,0 +1,171 @@
+#!/bin/bash
+#
+# Deep Lock - Ferramenta CLI interativa
+# Bloqueio/congelamento de usuários (usa o comando freeze)
+# Sem interface gráfica - apenas terminal.
+#
+
+set -e
+
+# Cores para o terminal
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+RESET='\033[0m'
+
+# Verificar se está rodando como root
+if [ "$(id -u)" != "0" ]; then
+	echo -e "${RED}Este programa deve ser executado como root (use: sudo deep-lock)${RESET}"
+	exit 1
+fi
+
+# Garantir que o comando freeze está disponível
+if ! command -v freeze &>/dev/null; then
+	echo -e "${RED}Erro: comando 'freeze' não encontrado. Instale o pacote deep-lock corretamente.${RESET}"
+	exit 1
+fi
+
+# Lista usuários do /home que são diretórios válidos
+get_users() {
+	for d in /home/*/; do
+		[ -d "$d" ] || continue
+		u="${d%/}"
+		u="${u##*/}"
+		[ -n "$u" ] && echo "$u"
+	done
+}
+
+# Verifica se um usuário está congelado (pasta em /etc/.freeze)
+is_frozen() {
+	[ -d "/etc/.freeze/$1" ]
+}
+
+# Mostra lista de usuários com status
+listar_usuarios() {
+	echo
+	echo -e "${BOLD}${CYAN}=== Usuários do sistema ===${RESET}"
+	echo
+	for u in $(get_users); do
+		if is_frozen "$u"; then
+			echo -e "  ${RED}●${RESET} $u ${YELLOW}(congelado)${RESET}"
+		else
+			echo -e "  ${GREEN}●${RESET} $u (livre)"
+		fi
+	done
+	echo
+	freeze list 2>/dev/null || true
+}
+
+# Menu principal
+menu_principal() {
+	echo
+	echo -e "${BOLD}${CYAN}━━━ Deep Lock - Bloqueio de usuários ━━━${RESET}"
+	echo
+	echo "  1) Listar usuários e status"
+	echo "  2) Congelar um usuário"
+	echo "  3) Descongelar um usuário"
+	echo "  4) Congelar todos os usuários"
+	echo "  5) Descongelar todos os usuários"
+	echo "  6) Definir/remover senha do freeze"
+	echo "  7) Reiniciar o sistema"
+	echo "  0) Sair"
+	echo
+	read -rp "Opção: " opc
+	echo
+	case "$opc" in
+		1) listar_usuarios ;;
+		2) congelar_usuario ;;
+		3) descongelar_usuario ;;
+		4) congelar_todos ;;
+		5) descongelar_todos ;;
+		6) definir_senha ;;
+		7) reiniciar ;;
+		0) echo "Até logo."; exit 0 ;;
+		*) echo -e "${RED}Opção inválida.${RESET}" ;;
+	esac
+}
+
+congelar_usuario() {
+	listar_usuarios
+	read -rp "Nome do usuário a congelar: " u
+	if [ -z "$u" ]; then
+		echo -e "${YELLOW}Nenhum usuário informado.${RESET}"
+		return
+	fi
+	echo
+	freeze start "$u"
+	echo -e "${GREEN}Reinicie o computador para finalizar o processo.${RESET}"
+}
+
+descongelar_usuario() {
+	listar_usuarios
+	read -rp "Nome do usuário a descongelar: " u
+	if [ -z "$u" ]; then
+		echo -e "${YELLOW}Nenhum usuário informado.${RESET}"
+		return
+	fi
+	echo
+	freeze stop "$u"
+	echo -e "${GREEN}Reinicie o computador para finalizar o processo.${RESET}"
+}
+
+congelar_todos() {
+	read -rp "Congelar TODOS os usuários? (s/N): " conf
+	case "$conf" in
+		s|S|sim|Sim)
+			freeze start all
+			echo -e "${GREEN}Reinicie o computador para finalizar o processo.${RESET}"
+			;;
+		*) echo "Cancelado." ;;
+	esac
+}
+
+descongelar_todos() {
+	read -rp "Descongelar TODOS os usuários? (s/N): " conf
+	case "$conf" in
+		s|S|sim|Sim)
+			freeze stop all
+			echo -e "${GREEN}Reinicie o computador para finalizar o processo.${RESET}"
+			;;
+		*) echo "Cancelado." ;;
+	esac
+}
+
+definir_senha() {
+	echo "Deixe em branco para remover a senha."
+	read -rsp "Nova senha para o freeze: " pass
+	echo
+	freeze password "$pass"
+}
+
+reiniciar() {
+	read -rp "Reiniciar o sistema agora? (s/N): " conf
+	case "$conf" in
+		s|S|sim|Sim) init 6 ;;
+		*) echo "Cancelado." ;;
+	esac
+}
+
+# Se recebeu argumentos, delega para o freeze (compatibilidade)
+case "${1:-}" in
+	start|stop|status|list|password)
+		exec freeze "$@"
+		;;
+	-h|--help)
+		echo "Uso: deep-lock           # Menu interativo"
+		echo "     deep-lock start ...  # Congelar usuário(s)"
+		echo "     deep-lock stop ...   # Descongelar usuário(s)"
+		echo "     deep-lock status ... # Ver status"
+		echo "     deep-lock list       # Listar congelados"
+		echo "     deep-lock password   # Definir senha"
+		exit 0
+		;;
+esac
+
+# Modo interativo: loop do menu
+while true; do
+	menu_principal
+	read -rp "Pressione Enter para continuar..."
+done

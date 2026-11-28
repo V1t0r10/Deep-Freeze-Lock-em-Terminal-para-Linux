@@ -1,0 +1,13 @@
+[Unit]
+Description=Freeze
+ 
+[Service]
+Type=simple
+RemainAfterExit=yes
+ExecStart=/etc/init.d/freeze
+#ExecStop=/etc/init.d/freeze
+#ExecReload=/etc/init.d/freeze
+ 
+[Install]
+WantedBy=default.target
+#WantedBy=multi-user.target

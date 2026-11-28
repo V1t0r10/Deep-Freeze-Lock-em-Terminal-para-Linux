@@ -1,0 +1,17 @@
+{
+  "name": "dki",
+  "version": "3.0.0",
+  "description": "DKI DuZeru Kernel Installer",
+  "main": "index.js",
+  "dependencies": {
+    "electron": "^2.0.0",
+    "electron-packager": "^12.0.2",
+    "shelljs": "^0.8.2"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "DuZeru Team <contato@duzeru.org>",
+  "license": "GPL-3.0"
+}
